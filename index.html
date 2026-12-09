@@ -585,7 +585,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZkodhG1lhahJTIyQ7-QkezMpePUmVBk0QQ7ff0GK6uRcKzCz39gZfY86OVPrcmhRWhQ/exec';
     const QUEUE_KEY = 'igot_patna_queue_v3_en';
 
     const COURSES = [
@@ -609,7 +609,7 @@
     const toast = document.getElementById('toast');
     const submitBtn = document.getElementById('submitBtn');
 
-    // Clear any legacy draft storage so every load is strictly a fresh form
+    // Clear any legacy draft storage so every load opens a fresh form
     try {
       localStorage.removeItem('igot_patna_draft_v2');
       localStorage.removeItem('igot_patna_draft_v3_en');
@@ -756,11 +756,13 @@
 
     async function postPayload(payload) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 15000);
+      const timer = setTimeout(() => controller.abort(), 20000);
       try {
         await fetch(SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
+          credentials: 'omit',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload),
           signal: controller.signal
