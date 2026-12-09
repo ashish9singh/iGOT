@@ -585,7 +585,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwhLMkq_jKjB23D_Dz9ltnsOnUWLB7qFS7xCLODCBCbnUUc9RhAv0-OmL3YQfdS7Nlh9g/exec';
+    const SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
     const DRAFT_KEY = 'igot_patna_draft_v3_en';
     const QUEUE_KEY = 'igot_patna_queue_v3_en';
 
@@ -617,11 +617,14 @@
         COURSES.map(c => `<option value="${c}">${c}</option>`).join('');
     });
 
-    // Default Reporting Date to Today (IST)
-    const todayIST = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
-    document.getElementById('reporting_date').value = todayIST;
+    function getTodayIST() {
+      return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+    }
 
-    // Strict English-only ASCII filter on text inputs (blocks Hindi/Devanagari & non-ASCII on type & paste)
+    // Default Reporting Date to Today (IST)
+    document.getElementById('reporting_date').value = getTodayIST();
+
+    // Strict English-only ASCII filter on text inputs
     document.querySelectorAll('input.en-only').forEach(input => {
       const warnEl = input.parentElement.querySelector('.lang-warn');
       let warnTimer = null;
@@ -721,6 +724,15 @@
         });
         updateSections();
       } catch (_) {}
+    }
+
+    function resetAllFieldsToBlank() {
+      form.reset();
+      document.getElementById('reporting_date').value = getTodayIST();
+      try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
+      form.querySelectorAll('.field').forEach(f => f.classList.remove('invalid'));
+      form.querySelectorAll('.lang-warn').forEach(w => w.classList.remove('show'));
+      updateSections();
     }
 
     function validateVisibleFields() {
@@ -863,43 +875,23 @@
       try {
         if (!navigator.onLine) throw new Error('Offline');
         await postPayload(payload);
-        localStorage.removeItem(DRAFT_KEY);
-        showToast('Your daily EOD progress has been recorded successfully. Thank you!', 'ok');
-        resetFormKeepIdentity(payload);
+        resetAllFieldsToBlank();
+        showToast('Your daily EOD progress has been recorded successfully. The form has been reset for a new entry.', 'ok');
       } catch (_) {
         const q = getQueue();
         q.push(payload);
         setQueue(q);
-        localStorage.removeItem(DRAFT_KEY);
-        showToast('Slow/offline network detected. Your entry is saved safely on your device and will sync automatically when connected.', 'warn');
-        resetFormKeepIdentity(payload);
+        resetAllFieldsToBlank();
+        showToast('Slow/offline network detected. Your entry is saved safely on your device and will sync automatically when connected. The form is ready for a new entry.', 'warn');
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit Daily Progress';
       }
     });
 
-    function resetFormKeepIdentity(prev) {
-      form.reset();
-      document.getElementById('reporting_date').value = todayIST;
-      if (prev.area_type) {
-        const areaRadio = form.querySelector(`input[name="area_type"][value="${prev.area_type}"]`);
-        if (areaRadio) areaRadio.checked = true;
-      }
-      ['block_name', 'cluster_name', 'crc_udise_code', 'school_udise_code', 'school_name', 'full_name', 'designation', 'mobile_number'].forEach(k => {
-        if (prev[k] && form.elements[k]) form.elements[k].value = prev[k];
-      });
-      updateSections();
-      saveDraft();
-    }
-
     document.getElementById('clearBtn').addEventListener('click', () => {
-      form.reset();
-      document.getElementById('reporting_date').value = todayIST;
-      localStorage.removeItem(DRAFT_KEY);
-      form.querySelectorAll('.field').forEach(f => f.classList.remove('invalid'));
+      resetAllFieldsToBlank();
       toast.className = '';
-      updateSections();
     });
 
     document.getElementById('syncNowBtn').addEventListener('click', flushQueue);
