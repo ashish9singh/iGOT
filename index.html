@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>दैनिक प्रगति ट्रैकर: iGOT कर्मयोगी एवं AI पाठ्यक्रम (पटना जिला)</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-dark: #172554;
+      --primary-light: #eff6ff;
+      --accent: #2563eb;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --danger: #dc2626;
+      --success: #15803d;
+      --warn: #b45309;
+      --bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 16px;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto 48px;
+    }
+    .banner {
+      position: sticky;
+      top: 6px;
+      z-index: 30;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .banner.offline { display: flex; background: #fef3c7; color: var(--warn); border: 1px solid #f59e0b; }
+    .banner.queued { display: flex; background: #dbeafe; color: var(--primary); border: 1px solid #3b82f6; }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px 18px;
+      margin-bottom: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .header-card {
+      border-top: 6px solid var(--primary);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      color: var(--primary);
+      line-height: 1.35;
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      color: var(--primary);
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+    .ref-note {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      color: #334155;
+    }
+    .deadline-box {
+      background: #fefce8;
+      border-left: 4px solid #eab308;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+    .deadline-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .subtext {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .portal-box {
+      background: var(--primary-light);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+    .portal-box a { color: var(--accent); font-weight: 600; }
+
+    /* Responsive Grid for PC, Single Column for Mobile */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 680px) {
+      body { padding: 20px; }
+      .card { padding: 24px; }
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .span-2 { grid-column: span 2; }
+    }
+
+    .field { margin-bottom: 16px; }
+    .grid-2 .field { margin-bottom: 0; }
+    label.q-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    .help-hint {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .req { color: var(--danger); }
+    input[type="text"],
+    input[type="tel"],
+    input[type="date"],
+    select {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+    .opt-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .opt-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fafafa;
+      min-height: 46px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt-item:hover { border-color: #93c5fd; }
+    .opt-item:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--primary-light);
+    }
+    .opt-item input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: var(--accent);
+    }
+    .hidden { display: none !important; }
+    .err-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 5px;
+      display: none;
+      font-weight: 500;
+    }
+    .field.invalid .err-msg { display: block; }
+    .field.invalid input,
+    .field.invalid select {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+    .actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    button {
+      min-height: 48px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      padding: 12px 20px;
+    }
+    #submitBtn {
+      flex: 1;
+      background: var(--primary);
+      color: #fff;
+    }
+    #submitBtn:hover:not(:disabled) { background: var(--primary-dark); }
+    #submitBtn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+    #clearBtn {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+    .tiny-btn {
+      min-height: 32px;
+      padding: 4px 12px;
+      font-size: 13px;
+      background: var(--primary);
+      color: #fff;
+    }
+    #toast {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+      text-align: center;
+    }
+    #toast.ok { display: block; background: #dcfce7; color: var(--success); border: 1px solid #86efac; }
+    #toast.warn { display: block; background: #fef3c7; color: var(--warn); border: 1px solid #fcd34d; }
+    #toast.err { display: block; background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="netBanner" class="banner"></div>
+    <div id="queueBanner" class="banner queued">
+      <span id="queueText"></span>
+      <button type="button" class="tiny-btn" id="syncNowBtn">अभी भेजें (Sync)</button>
+    </div>
+
+    <div class="card header-card">
+      <h1>दैनिक प्रगति ट्रैकर: iGOT कर्मयोगी पंजीकरण एवं AI पाठ्यक्रम पूर्णता (पटना जिला)</h1>
+      <p class="ref-note">
+        पटना जिले के सभी सरकारी विद्यालयों के शिक्षकों एवं शिक्षा कर्मियों के लिए प्रतिदिन शाम 5:00 बजे तक अनिवार्य दैनिक प्रगति रिपोर्टिंग फॉर्म।<br />
+        <strong>संदर्भ:</strong> अपर मुख्य सचिव, शिक्षा विभाग, बिहार का पत्रांक-323 (दिनांक 04.12.2026) एवं जिला शिक्षा पदाधिकारी, पटना का पत्र (दिनांक 09.12.2026)।
+      </p>
+      <div class="deadline-box">
+        <ul>
+          <li><strong>पंजीकरण एवं लॉगिन की अंतिम तिथि:</strong> 10.12.2026</li>
+          <li><strong>AI पाठ्यक्रम पूर्ण करने की अंतिम तिथि:</strong> 31.12.2026</li>
+        </ul>
+      </div>
+    </div>
+
+    <form id="igotForm" novalidate>
+      <!-- भाग 1 -->
+      <div class="card">
+        <h2>भाग 1: शिक्षक एवं विद्यालय की पहचान (Teacher & School Identification)</h2>
+        <p class="subtext">कृपया नीचे दिए गए सभी विवरण सही-सही भरें।</p>
+
+        <div class="grid-2">
+          <div class="field" data-req="true">
+            <label class="q-label" for="reporting_date">1. रिपोर्टिंग की तिथि (Reporting Date) <span class="req">*</span></label>
+            <input type="date" id="reporting_date" name="reporting_date" required />
+            <div class="err-msg">कृपया रिपोर्टिंग की तिथि चुनें।</div>
+          </div>
+
+          <div class="field" data-req="true">
+            <label class="q-label" for="block_name">2. प्रखंड का नाम (Block Name) <span class="req">*</span></label>
+            <select id="block_name" name="block_name" required>
+              <option value="">-- प्रखंड चुनें --</option>
+              <option>अथमलगोला (Athmalgola)</option>
+              <option>बख्तियारपुर (Bakhtiarpur)</option>
+              <option>बाढ़ (Barh)</option>
+              <option>बेलछी (Belchhi)</option>
+              <option>बिहटा (Bihta)</option>
+              <option>बिक्रम (Bikram)</option>
+              <option>दानापुर (Danapur)</option>
+              <option>दनियावां (Daniyawan)</option>
+              <option>धनरुआ (Dhanarua)</option>
+              <option>दुल्हिन बाजार (Dulhin Bazar)</option>
+              <option>फतुहा (Fatuha)</option>
+              <option>घोसवरी (Ghoswari)</option>
+              <option>खुसरूपुर (Khusrupur)</option>
+              <option>मनेर (Maner)</option>
+              <option>मसौढ़ी (Masaurhi)</option>
+              <option>मोकामा (Mokama)</option>
+              <option>नौबतपुर (Naubatpur)</option>
+              <option>पालीगंज (Paliganj)</option>
+              <option>पंडारक (Pandarak)</option>
+              <option>पटना सदर (Patna Sadar)</option>
+              <option>फुलवारीशरीफ (Phulwarisharif)</option>
+              <option>पुनपुन (Punpun)</option>
+              <option>संपतचक (Sampatchak)</option>
+            </select>
+            <div class="err-msg">कृपया अपना प्रखंड चुनें।</div>
+          </div>
+
+          <div class="field" data-req="true">
+            <label class="q-label" for="cluster_name">3. संकुल का नाम (Cluster / CRC Name) <span class="req">*</span></label>
+            <input type="text" id="cluster_name" name="cluster_name" required />
+            <div class="err-msg">कृपया संकुल (CRC) का नाम दर्ज करें।</div>
+          </div>
+
+          <div class="field" data-req="true" data-pattern="^1028\d{7}$">
+            <label class="q-label" for="udise_code">4. विद्यालय का U-DISE कोड (11 अंकों का U-DISE Code) <span class="req">*</span></label>
+            <input type="tel" id="udise_code" name="udise_code" inputmode="numeric" maxlength="11" placeholder="1028XXXXXXX" required />
+            <div class="err-msg">कृपया सही 11 अंकों का Patna U-DISE कोड दर्ज करें (1028 से शुरू होना अनिवार्य है, उदाहरण: 10280100101)।</div>
+          </div>
+
+          <div class="field span-2" data-req="true">
+            <label class="q-label" for="school_name">5. विद्यालय का नाम (School Name) <span class="req">*</span></label>
+            <input type="text" id="school_name" name="school_name" required />
+            <div class="err-msg">कृपया विद्यालय का नाम दर्ज करें।</div>
+          </div>
+
+          <div class="field" data-req="true">
+            <label class="q-label" for="full_name">6. शिक्षक / शिक्षा कर्मी का पूरा नाम (Full Name) <span class="req">*</span></label>
+            <input type="text" id="full_name" name="full_name" autocomplete="name" required />
+            <div class="err-msg">कृपया पूरा नाम दर्ज करें।</div>
+          </div>
+
+          <div class="field" data-req="true">
+            <label class="q-label" for="teacher_id">7. शिक्षक ID / e-Shikshakosh ID <span class="req">*</span></label>
+            <span class="help-hint">यदि लागू न हो तो कार्यालय/संविदा ID दर्ज करें</span>
+            <input type="text" id="teacher_id" name="teacher_id" required />
+            <div class="err-msg">कृपया शिक्षक ID / e-Shikshakosh ID दर्ज करें।</div>
+          </div>
+
+          <div class="field span-2" data-req="true">
+            <label class="q-label" for="designation">8. पदनाम (Designation) <span class="req">*</span></label>
+            <select id="designation" name="designation" required>
+              <option value="">-- पदनाम चुनें --</option>
+              <option>प्रधानाध्यापक / प्रभारी प्रधानाध्यापक (Headmaster / In-charge HM)</option>
+              <option>नियमित / BPSC शिक्षक (Regular / BPSC Teacher)</option>
+              <option>नियोजित / विशिष्ट शिक्षक (Niyojit / Vishisht Teacher)</option>
+              <option>कंप्यूटर विज्ञान शिक्षक (Computer Science Teacher)</option>
+              <option>ICT Coordinator / CRCC / लेखा सहायक / अन्य कर्मी</option>
+            </select>
+            <div class="err-msg">कृपया अपना पदनाम चुनें।</div>
+          </div>
+
+          <div class="field span-2" data-req="true" data-pattern="^[6-9]\d{9}$">
+            <label class="q-label" for="mobile_number">9. पंजीकृत मोबाइल नंबर (Registered Mobile Number - 10 अंक) <span class="req">*</span></label>
+            <input type="tel" id="mobile_number" name="mobile_number" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 अंकों का वैध मोबाइल नंबर" required />
+            <div class="err-msg">कृपया 10 अंकों का वैध मोबाइल नंबर दर्ज करें।</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- भाग 2 -->
+      <div class="card">
+        <h2>भाग 2: iGOT कर्मयोगी पंजीकरण एवं AI कोर्स की स्थिति</h2>
+        <div class="portal-box">
+          पोर्टल लिंक: <a href="https://portal.igotkarmayogi.gov.in" target="_blank" rel="noopener">https://portal.igotkarmayogi.gov.in</a> या मोबाइल ऐप: <strong>iGOT Karmayogi</strong>
+        </div>
+
+        <div class="field" data-req="true" data-radio="igot_registered">
+          <label class="q-label">10. क्या आपने iGOT कर्मयोगी ऐप/पोर्टल पर पंजीकरण और लॉगिन पूरा कर लिया है? (अंतिम तिथि: 10.12.2026) <span class="req">*</span></label>
+          <div class="opt-group">
+            <label class="opt-item"><input type="radio" name="igot_registered" value="हाँ (Yes - पंजीकरण एवं लॉगिन पूर्ण है)" /><span>हाँ (Yes - पंजीकरण एवं लॉगिन पूर्ण है)</span></label>
+            <label class="opt-item"><input type="radio" name="igot_registered" value="नहीं (No - अभी पंजीकरण/लॉगिन शेष है)" /><span>नहीं (No - अभी पंजीकरण/लॉगिन शेष है)</span></label>
+          </div>
+          <div class="err-msg">कृपया एक विकल्प चुनें।</div>
+        </div>
+
+        <div class="field hidden" id="q11Wrapper" data-req="true" data-radio="course_status">
+          <label class="q-label">11. AI पाठ्यक्रम की वर्तमान स्थिति क्या है? (अंतिम तिथि: 31.12.2026) <span class="req">*</span></label>
+          <div class="opt-group">
+            <label class="opt-item"><input type="radio" name="course_status" value="पूर्ण (प्रमाण-पत्र प्राप्त / Completed)" /><span>पूर्ण (प्रमाण-पत्र प्राप्त / Completed)</span></label>
+            <label class="opt-item"><input type="radio" name="course_status" value="प्रगति पर है (मॉड्यूल देख रहे हैं / In Progress)" /><span>प्रगति पर है (मॉड्यूल देख रहे हैं / In Progress)</span></label>
+            <label class="opt-item"><input type="radio" name="course_status" value="केवल नामांकन हुआ है (शुरू नहीं किया / Enrolled Only)" /><span>केवल नामांकन हुआ है (शुरू नहीं किया / Enrolled Only)</span></label>
+            <label class="opt-item"><input type="radio" name="course_status" value="अभी नामांकन नहीं हुआ है (Not Yet Enrolled)" /><span>अभी नामांकन नहीं हुआ है (Not Yet Enrolled)</span></label>
+          </div>
+          <div class="err-msg">कृपया पाठ्यक्रम की वर्तमान स्थिति चुनें।</div>
+        </div>
+      </div>
+
+      <!-- भाग 2 (अ): Enrolled / In Progress -->
+      <div class="card hidden" id="secEnrolled">
+        <h2>भाग 2 (अ): नामांकित AI पाठ्यक्रम की प्रगति</h2>
+        <p class="subtext">अनुलग्नक-1 में दिए गए 10 पाठ्यक्रमों में से अपना चयनित कोर्स चुनें।</p>
+
+        <div class="field" data-req="true">
+          <label class="q-label" for="enrolled_course">12. आपने किस AI पाठ्यक्रम में नामांकन लिया है? (Select Enrolled AI Course) <span class="req">*</span></label>
+          <select id="enrolled_course" name="enrolled_course"></select>
+          <div class="err-msg">कृपया नामांकित पाठ्यक्रम चुनें।</div>
+        </div>
+
+        <div class="field" data-req="true">
+          <label class="q-label" for="completion_pct">13. आज तक कोर्स कितने प्रतिशत (%) पूरा हुआ है? <span class="req">*</span></label>
+          <select id="completion_pct" name="completion_pct">
+            <option value="">-- प्रतिशत चुनें --</option>
+            <option>0% (केवल नामांकन हुआ है)</option>
+            <option>25% पूर्ण</option>
+            <option>50% पूर्ण</option>
+            <option>75% पूर्ण</option>
+            <option>90% पूर्ण (अंतिम मूल्यांकन शेष)</option>
+          </select>
+          <div class="err-msg">कृपया प्रगति प्रतिशत चुनें।</div>
+        </div>
+      </div>
+
+      <!-- भाग 3: Pending / Bottleneck Reporting -->
+      <div class="card hidden" id="secPending">
+        <h2>भाग 3: लंबित होने का कारण एवं तकनीकी सहायता (Issue & Support Escalation)</h2>
+        <p class="subtext">यह जानकारी प्रखंड एवं जिला स्तर पर आपकी तकनीकी समस्या के त्वरित समाधान हेतु ली जा रही है।</p>
+
+        <div class="field" data-req="true" data-check="pending_reasons">
+          <label class="q-label">14. पंजीकरण या कोर्स लंबित होने का मुख्य कारण क्या है? (एक या अधिक चुनें) <span class="req">*</span></label>
+          <div class="opt-group">
+            <label class="opt-item"><input type="checkbox" name="pending_reasons" value="मोबाइल/ईमेल पर OTP प्राप्त नहीं हो रहा है" /><span>मोबाइल/ईमेल पर OTP प्राप्त नहीं हो रहा है</span></label>
+            <label class="opt-item"><input type="checkbox" name="pending_reasons" value="iGOT पोर्टल पर प्रोफ़ाइल मैपिंग की समस्या" /><span>iGOT पोर्टल पर प्रोफ़ाइल मैपिंग की समस्या</span></label>
+            <label class="opt-item"><input type="checkbox" name="pending_reasons" value="पोर्टल पर AI कोर्स खोजने में कठिनाई" /><span>पोर्टल पर AI कोर्स खोजने में कठिनाई</span></label>
+            <label class="opt-item"><input type="checkbox" name="pending_reasons" value="नेटवर्क / स्मार्टफोन की तकनीकी समस्या" /><span>नेटवर्क / स्मार्टफोन की तकनीकी समस्या</span></label>
+            <label class="opt-item"><input type="checkbox" name="pending_reasons" value="अवकाश / अन्य सरकारी कार्य पर हैं" /><span>अवकाश / अन्य सरकारी कार्य पर हैं</span></label>
+            <label class="opt-item"><input type="checkbox" name="pending_reasons" value="अन्य कारण" /><span>अन्य कारण</span></label>
+          </div>
+          <div class="err-msg">कृपया कम से कम एक कारण चुनें।</div>
+        </div>
+
+        <div class="field" data-req="true" data-radio="contacted_support">
+          <label class="q-label">15. क्या आपने समाधान हेतु अपने प्रधानाध्यापक / ICT Coordinator / CRCC से संपर्क किया है? <span class="req">*</span></label>
+          <div class="opt-group">
+            <label class="opt-item"><input type="radio" name="contacted_support" value="हाँ, सहायता की प्रतीक्षा है" /><span>हाँ, सहायता की प्रतीक्षा है</span></label>
+            <label class="opt-item"><input type="radio" name="contacted_support" value="हाँ, आज समाधान हो गया है" /><span>हाँ, आज समाधान हो गया है</span></label>
+            <label class="opt-item"><input type="radio" name="contacted_support" value="नहीं, कल सुबह संपर्क करेंगे" /><span>नहीं, कल सुबह संपर्क करेंगे</span></label>
+          </div>
+          <div class="err-msg">कृपया एक विकल्प चुनें।</div>
+        </div>
+      </div>
+
+      <!-- भाग 4: Completion Verification -->
+      <div class="card hidden" id="secCompleted">
+        <h2>भाग 4: कोर्स पूर्णता सत्यापन एवं कक्षा में उपयोग (Completion Verification)</h2>
+        <p class="subtext">बधाई हो! कृपया अपने पूर्ण किए गए AI पाठ्यक्रम का विवरण दर्ज करें।</p>
+
+        <div class="field" data-req="true">
+          <label class="q-label" for="completed_course">16. आपने कौन-सा AI पाठ्यक्रम पूर्ण किया है? <span class="req">*</span></label>
+          <select id="completed_course" name="completed_course"></select>
+          <div class="err-msg">कृपया पूर्ण किया गया पाठ्यक्रम चुनें।</div>
+        </div>
+
+        <div class="field" data-req="true">
+          <label class="q-label" for="completion_date">17. कोर्स पूर्ण करने की तिथि (Date of Completion) <span class="req">*</span></label>
+          <input type="date" id="completion_date" name="completion_date" />
+          <div class="err-msg">कृपया कोर्स पूर्ण करने की तिथि चुनें।</div>
+        </div>
+
+        <div class="field" data-req="true">
+          <label class="q-label" for="certificate_id">18. प्रमाण-पत्र संख्या (iGOT Certificate ID / Reference Number) <span class="req">*</span></label>
+          <span class="help-hint">iGOT से डाउनलोड किए गए प्रमाण-पत्र के नीचे अंकित रेफरेंस नंबर दर्ज करें</span>
+          <input type="text" id="certificate_id" name="certificate_id" />
+          <div class="err-msg">कृपया प्रमाण-पत्र संख्या दर्ज करें।</div>
+        </div>
+
+        <div class="field" data-req="true" data-check="classroom_usage">
+          <label class="q-label">19. प्रशिक्षण के बाद आज कक्षा-कक्ष में AI का किस कार्य हेतु उपयोग किया? (पत्रांक-323 के अनुसार) <span class="req">*</span></label>
+          <div class="opt-group">
+            <label class="opt-item"><input type="checkbox" name="classroom_usage" value="कक्षावार पाठ योजना (Lesson Plan) एवं शिक्षण सामग्री निर्माण" /><span>कक्षावार पाठ योजना (Lesson Plan) एवं शिक्षण सामग्री निर्माण</span></label>
+            <label class="opt-item"><input type="checkbox" name="classroom_usage" value="विद्यार्थियों हेतु अभ्यास पत्र (Worksheets) एवं क्विज़ (Quiz) तैयार करना" /><span>विद्यार्थियों हेतु अभ्यास पत्र (Worksheets) एवं क्विज़ (Quiz) तैयार करना</span></label>
+            <label class="opt-item"><input type="checkbox" name="classroom_usage" value="कठिन अवधारणाओं (Concepts) को सरल बनाना" /><span>कठिन अवधारणाओं (Concepts) को सरल बनाना</span></label>
+            <label class="opt-item"><input type="checkbox" name="classroom_usage" value="साहित्य एवं पाठ्य सामग्री को रोचक बनाना" /><span>साहित्य एवं पाठ्य सामग्री को रोचक बनाना</span></label>
+            <label class="opt-item"><input type="checkbox" name="classroom_usage" value="कमजोर बच्चों के लिए व्यक्तिगत शिक्षण सामग्री (Personalized Learning Material)" /><span>कमजोर बच्चों के लिए व्यक्तिगत शिक्षण सामग्री (Personalized Learning Material)</span></label>
+            <label class="opt-item"><input type="checkbox" name="classroom_usage" value="विद्यार्थियों/अभिभावकों/समुदाय में डिजिटल साक्षरता प्रसार" /><span>विद्यार्थियों/अभिभावकों/समुदाय में डिजिटल साक्षरता प्रसार</span></label>
+            <label class="opt-item"><input type="checkbox" name="classroom_usage" value="अभी कक्षा में उपयोग शुरू नहीं किया है (अभ्यास जारी है)" /><span>अभी कक्षा में उपयोग शुरू नहीं किया है (अभ्यास जारी है)</span></label>
+          </div>
+          <div class="err-msg">कृपया कम से कम एक विकल्प चुनें।</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="submitBtn">प्रगति जमा करें (Submit Progress)</button>
+        <button type="button" id="clearBtn">रीसेट (Clear)</button>
+      </div>
+      <div id="toast"></div>
+    </form>
+  </div>
+
+  <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxfMvVktsdEAELuZk2xxxx3dHRSdGMOF9G8RYv964BvL-AJWHUzEdMivSK4o2ZjtziJxA/exec';
+    const DRAFT_KEY = 'igot_patna_draft_v2';
+    const QUEUE_KEY = 'igot_patna_queue_v2';
+
+    const COURSES = [
+      '1. Introduction to Artificial Intelligence',
+      '2. Ethical Use of Artificial Intelligence',
+      '3. Artificial Intelligence Enabling Education Outreach',
+      '4. Getting Started with ChatGPT for Educators',
+      '5. AI led Digital Transformation in Education',
+      '6. Enhancing Microsoft Documents with Artificial Intelligence',
+      '7. AI Tools and Their Use Cases in Smart Working',
+      '8. Mastering Techniques to Get Best Response from ChatGPT and other Tools',
+      '9. Using ChatGPT in Excel',
+      '10. Managing Daily Work Using ChatGPT'
+    ];
+
+    const form = document.getElementById('igotForm');
+    const q11Wrapper = document.getElementById('q11Wrapper');
+    const secEnrolled = document.getElementById('secEnrolled');
+    const secPending = document.getElementById('secPending');
+    const secCompleted = document.getElementById('secCompleted');
+    const toast = document.getElementById('toast');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Populate AI Courses dropdowns
+    ['enrolled_course', 'completed_course'].forEach(id => {
+      const sel = document.getElementById(id);
+      sel.innerHTML = '<option value="">-- AI पाठ्यक्रम चुनें --</option>' +
+        COURSES.map(c => `<option value="${c}">${c}</option>`).join('');
+    });
+
+    // Default Reporting Date to Today (IST)
+    const todayIST = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+    document.getElementById('reporting_date').value = todayIST;
+
+    // Strip non-digits live for numeric fields
+    ['udise_code', 'mobile_number'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/\D/g, '');
+      });
+    });
+
+    // Exact Conditional Branching matching Reference Google Form Script
+    function updateSections() {
+      const regVal = form.querySelector('input[name="igot_registered"]:checked')?.value || '';
+      const statusVal = form.querySelector('input[name="course_status"]:checked')?.value || '';
+
+      q11Wrapper.classList.add('hidden');
+      secEnrolled.classList.add('hidden');
+      secPending.classList.add('hidden');
+      secCompleted.classList.add('hidden');
+
+      if (regVal.startsWith('नहीं')) {
+        // Q10 = No -> jump directly to Section 3 (Pending)
+        secPending.classList.remove('hidden');
+      } else if (regVal.startsWith('हाँ')) {
+        // Q10 = Yes -> show Q11
+        q11Wrapper.classList.remove('hidden');
+        if (statusVal.startsWith('पूर्ण')) {
+          secCompleted.classList.remove('hidden');
+        } else if (statusVal.startsWith('प्रगति पर है') || statusVal.startsWith('केवल नामांकन')) {
+          secEnrolled.classList.remove('hidden');
+        } else if (statusVal.startsWith('अभी नामांकन नहीं')) {
+          secPending.classList.remove('hidden');
+        }
+      }
+    }
+
+    form.addEventListener('change', (e) => {
+      if (e.target.name === 'igot_registered' || e.target.name === 'course_status') {
+        updateSections();
+      }
+      saveDraft();
+    });
+    form.addEventListener('input', saveDraft);
+
+    function serializeForm() {
+      const fd = new FormData(form);
+      const obj = {};
+      for (const [k, v] of fd.entries()) {
+        if (k === 'pending_reasons' || k === 'classroom_usage') {
+          if (!obj[k]) obj[k] = [];
+          obj[k].push(v);
+        } else {
+          obj[k] = v.trim();
+        }
+      }
+      return obj;
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(serializeForm()));
+      } catch (_) {}
+    }
+
+    function restoreDraft() {
+      try {
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        Object.entries(data).forEach(([k, v]) => {
+          if (Array.isArray(v)) {
+            v.forEach(val => {
+              const cb = form.querySelector(`input[name="${k}"][value="${CSS.escape(val)}"]`);
+              if (cb) cb.checked = true;
+            });
+          } else {
+            const radio = form.querySelector(`input[type="radio"][name="${k}"][value="${CSS.escape(v)}"]`);
+            if (radio) {
+              radio.checked = true;
+            } else if (form.elements[k]) {
+              form.elements[k].value = v;
+            }
+          }
+        });
+        updateSections();
+      } catch (_) {}
+    }
+
+    function validateVisibleFields() {
+      let firstInvalid = null;
+      form.querySelectorAll('.field').forEach(field => {
+        field.classList.remove('invalid');
+        // Skip fields inside hidden containers
+        if (field.offsetParent === null) return;
+
+        const isReq = field.dataset.req === 'true';
+        const radioName = field.dataset.radio;
+        const checkName = field.dataset.check;
+        const patternStr = field.dataset.pattern;
+
+        let valid = true;
+        if (radioName) {
+          valid = !!form.querySelector(`input[name="${radioName}"]:checked`);
+        } else if (checkName) {
+          valid = form.querySelectorAll(`input[name="${checkName}"]:checked`).length > 0;
+        } else {
+          const input = field.querySelector('input, select');
+          const val = (input?.value || '').trim();
+          if (isReq && !val) valid = false;
+          if (valid && patternStr && val) {
+            valid = new RegExp(patternStr).test(val);
+          }
+        }
+
+        if (!valid) {
+          field.classList.add('invalid');
+          if (!firstInvalid) firstInvalid = field;
+        }
+      });
+
+      if (firstInvalid) {
+        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return false;
+      }
+      return true;
+    }
+
+    function getQueue() {
+      try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); }
+      catch (_) { return []; }
+    }
+    function setQueue(q) {
+      try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (_) {}
+      updateNetworkUI();
+    }
+
+    async function postPayload(payload) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000); // 15s timeout for slow 2G/3G
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        return true;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function flushQueue() {
+      const q = getQueue();
+      if (!q.length || !navigator.onLine) return;
+      const remaining = [];
+      for (const item of q) {
+        try {
+          await postPayload(item);
+        } catch (_) {
+          remaining.push(item);
+        }
+      }
+      setQueue(remaining);
+      if (remaining.length === 0 && q.length > 0) {
+        showToast('ऑफ़लाइन सहेजी गई प्रगति सफलतापूर्वक सर्वर पर भेज दी गई है!', 'ok');
+      }
+    }
+
+    function showToast(msg, type) {
+      toast.textContent = msg;
+      toast.className = type;
+    }
+
+    function updateNetworkUI() {
+      const netBanner = document.getElementById('netBanner');
+      const queueBanner = document.getElementById('queueBanner');
+      const q = getQueue();
+
+      if (!navigator.onLine) {
+        netBanner.textContent = '⚠️ इंटरनेट उपलब्ध नहीं है (Offline Mode) — आप फॉर्म भर सकते हैं, नेटवर्क आते ही डेटा स्वतः भेज दिया जाएगा।';
+        netBanner.className = 'banner offline';
+      } else {
+        netBanner.className = 'banner';
+      }
+
+      if (q.length > 0) {
+        document.getElementById('queueText').textContent = `⏳ ${q.length} प्रविष्टि नेटवर्क की प्रतीक्षा में सहेजी गई है।`;
+        queueBanner.className = 'banner queued';
+      } else {
+        queueBanner.className = 'banner';
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      toast.className = '';
+      if (!validateVisibleFields()) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'भेजा जा रहा है... (Submitting...)';
+
+      // Build clean payload containing only visible active section fields
+      const payload = serializeForm();
+      payload.submission_id = 'PAT-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+
+      // Clear hidden branch fields so stale selections are never sent
+      if (q11Wrapper.classList.contains('hidden')) delete payload.course_status;
+      if (secEnrolled.classList.contains('hidden')) {
+        delete payload.enrolled_course;
+        delete payload.completion_pct;
+      }
+      if (secPending.classList.contains('hidden')) {
+        delete payload.pending_reasons;
+        delete payload.contacted_support;
+      }
+      if (secCompleted.classList.contains('hidden')) {
+        delete payload.completed_course;
+        delete payload.completion_date;
+        delete payload.certificate_id;
+        delete payload.classroom_usage;
+      }
+
+      try {
+        if (!navigator.onLine) throw new Error('Offline');
+        await postPayload(payload);
+        localStorage.removeItem(DRAFT_KEY);
+        showToast('✅ आपकी आज की दैनिक प्रगति सफलतापूर्वक दर्ज कर ली गई है। धन्यवाद! (Your daily EOD progress has been recorded.)', 'ok');
+        resetFormKeepIdentity(payload);
+      } catch (_) {
+        const q = getQueue();
+        q.push(payload);
+        setQueue(q);
+        localStorage.removeItem(DRAFT_KEY);
+        showToast('📶 धीमे/ऑफ़लाइन नेटवर्क के कारण आपकी प्रविष्टि फोन में सुरक्षित कर ली गई है। इंटरनेट जुड़ते ही यह स्वतः Google Sheet में चली जाएगी।', 'warn');
+        resetFormKeepIdentity(payload);
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'प्रगति जमा करें (Submit Progress)';
+      }
+    });
+
+    // Retain school & teacher identity for convenient daily reporting
+    function resetFormKeepIdentity(prev) {
+      form.reset();
+      document.getElementById('reporting_date').value = todayIST;
+      ['block_name', 'cluster_name', 'udise_code', 'school_name', 'full_name', 'teacher_id', 'designation', 'mobile_number'].forEach(k => {
+        if (prev[k] && form.elements[k]) form.elements[k].value = prev[k];
+      });
+      updateSections();
+      saveDraft();
+    }
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      form.reset();
+      document.getElementById('reporting_date').value = todayIST;
+      localStorage.removeItem(DRAFT_KEY);
+      form.querySelectorAll('.field').forEach(f => f.classList.remove('invalid'));
+      toast.className = '';
+      updateSections();
+    });
+
+    document.getElementById('syncNowBtn').addEventListener('click', flushQueue);
+    window.addEventListener('online', () => { updateNetworkUI(); flushQueue(); });
+    window.addEventListener('offline', updateNetworkUI);
+
+    restoreDraft();
+    updateNetworkUI();
+    flushQueue();
+  </script>
+</body>
+</html>
