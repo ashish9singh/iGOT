@@ -347,7 +347,7 @@
       </div>
     </div>
 
-    <form id="igotForm" novalidate>
+    <form id="igotForm" autocomplete="off" novalidate>
       <!-- SECTION 1 -->
       <div class="card">
         <h2>Section 1: Teacher & School Identification</h2>
@@ -428,14 +428,14 @@
 
           <div class="field" data-req="true">
             <label class="q-label" for="full_name">8. Teacher / Staff Full Name <span class="req">*</span></label>
-            <input type="text" id="full_name" name="full_name" class="en-only" autocomplete="name" placeholder="Enter Full Name in English" required />
+            <input type="text" id="full_name" name="full_name" class="en-only" placeholder="Enter Full Name in English" required />
             <div class="lang-warn">Only English letters, numbers, and standard symbols are allowed.</div>
             <div class="err-msg">Please enter your full name in English.</div>
           </div>
 
           <div class="field" data-req="true" data-pattern="^[6-9]\d{9}$">
             <label class="q-label" for="mobile_number">9. Registered Mobile Number (10 Digits) <span class="req">*</span></label>
-            <input type="tel" id="mobile_number" name="mobile_number" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number" required />
+            <input type="tel" id="mobile_number" name="mobile_number" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" required />
             <div class="err-msg">Please enter a valid 10-digit Indian mobile number.</div>
           </div>
 
@@ -586,7 +586,6 @@
 
   <script>
     const SCRIPT_URL = 'PASTE_YOUR_WEB_APP_URL_HERE';
-    const DRAFT_KEY = 'igot_patna_draft_v3_en';
     const QUEUE_KEY = 'igot_patna_queue_v3_en';
 
     const COURSES = [
@@ -610,6 +609,12 @@
     const toast = document.getElementById('toast');
     const submitBtn = document.getElementById('submitBtn');
 
+    // Clear any legacy draft storage so every load is strictly a fresh form
+    try {
+      localStorage.removeItem('igot_patna_draft_v2');
+      localStorage.removeItem('igot_patna_draft_v3_en');
+    } catch (_) {}
+
     // Populate AI Courses dropdowns
     ['enrolled_course', 'completed_course'].forEach(id => {
       const sel = document.getElementById(id);
@@ -620,9 +625,6 @@
     function getTodayIST() {
       return new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
     }
-
-    // Default Reporting Date to Today (IST)
-    document.getElementById('reporting_date').value = getTodayIST();
 
     // Strict English-only ASCII filter on text inputs
     document.querySelectorAll('input.en-only').forEach(input => {
@@ -678,9 +680,7 @@
       if (e.target.name === 'igot_registered' || e.target.name === 'course_status') {
         updateSections();
       }
-      saveDraft();
     });
-    form.addEventListener('input', saveDraft);
 
     function serializeForm() {
       const fd = new FormData(form);
@@ -696,40 +696,9 @@
       return obj;
     }
 
-    function saveDraft() {
-      try {
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(serializeForm()));
-      } catch (_) {}
-    }
-
-    function restoreDraft() {
-      try {
-        const raw = localStorage.getItem(DRAFT_KEY);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        Object.entries(data).forEach(([k, v]) => {
-          if (Array.isArray(v)) {
-            v.forEach(val => {
-              const cb = form.querySelector(`input[name="${k}"][value="${CSS.escape(val)}"]`);
-              if (cb) cb.checked = true;
-            });
-          } else {
-            const radio = form.querySelector(`input[type="radio"][name="${k}"][value="${CSS.escape(v)}"]`);
-            if (radio) {
-              radio.checked = true;
-            } else if (form.elements[k]) {
-              form.elements[k].value = v;
-            }
-          }
-        });
-        updateSections();
-      } catch (_) {}
-    }
-
     function resetAllFieldsToBlank() {
       form.reset();
       document.getElementById('reporting_date').value = getTodayIST();
-      try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
       form.querySelectorAll('.field').forEach(f => f.classList.remove('invalid'));
       form.querySelectorAll('.lang-warn').forEach(w => w.classList.remove('show'));
       updateSections();
@@ -897,8 +866,9 @@
     document.getElementById('syncNowBtn').addEventListener('click', flushQueue);
     window.addEventListener('online', () => { updateNetworkUI(); flushQueue(); });
     window.addEventListener('offline', updateNetworkUI);
+    window.addEventListener('pageshow', resetAllFieldsToBlank);
 
-    restoreDraft();
+    resetAllFieldsToBlank();
     updateNetworkUI();
     flushQueue();
   </script>
